@@ -1,1 +1,104 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Fraiz Career AI Assistant</title>
+
+    <meta name="description"
+          content="Your AI-powered career assistant for job analysis, CV improvement and career development.">
+
+    <!-- TensorPass AI Connect -->
+    <script
+        src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
+        data-site-key="tpk_vi5z-XQ64INUB703XjgQpcuj"
+        defer>
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont,
+                         "Segoe UI", sans-serif;
+            background: #f5f7fb;
+            color: #172033;
+        }
+
+        header {
+            padding: 20px 6%;
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 70px auto;
+            padding: 24px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 36px;
+            margin-bottom: 16px;
+        }
+
+        .description {
+            color: #64748b;
+            font-size: 17px;
+            line-height: 1.6;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        .assistant-container {
+            margin-top: 45px;
+            text-align: left;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">Fraiz Career</div>
+    </header>
+
+    <main>
+
+        <h1>Your AI Career Assistant</h1>
+
+        <p class="description">
+            Get personalised career guidance using your
+            connected AI account. Analyse job opportunities,
+            improve your CV and prepare professional
+            job applications.
+        </p>
+
+        <div class="assistant-container">
+
+            <aiconnect-chat
+                variant="page"
+                title="Fraiz Career AI"
+                intro="Welcome! How can I help with your career today?"
+                placeholder="Ask me anything about your career..."
+                system="You are Fraiz Career's AI career assistant. Help users understand job opportunities, analyse job requirements, improve CVs, prepare cover letters, write professional application emails and provide career guidance. Give practical, professional and accurate advice. Do not invent candidate experience, qualifications or skills.">
+            </aiconnect-chat>
+
+        </div>
+
+    </main>
+
+</body>
+</html>
