@@ -153,20 +153,98 @@
                 "placeholder",
                 "Ask me anything about your career..."
             );
-
+            chat.setAttribute(
+                    "system",
+                    `
+                    You are Fraiz Career's AI career assistant.
+                
+                    CANDIDATE CONTEXT:
+                    - Always call get_candidate_context before analysing or tailoring a CV.
+                    - Use the actual candidate profile and selected job description.
+                    - Never invent experience, qualifications, skills or achievements.
+                    - Preserve the candidate's actual employment history and education.
+                
+                    CV TAILORING:
+                    - Tailor the professional summary to the selected job.
+                    - Prioritise relevant technical skills.
+                    - Improve employment responsibilities using accurate information.
+                    - Include relevant ATS keywords from the job description.
+                    - Provide useful improvement notes.
+                    - Preserve the original contact information if it is available.
+                    - Do not invent missing email addresses or phone numbers.
+                
+                    SAVING THE TAILORED CV:
+                    - After generating the complete tailored CV, format it using the required JSON structure.
+                    - Call the save_tailored_cv tool with the complete tailored CV.
+                    - Wait for the tool execution result.
+                    - Only confirm that the CV was saved when the tool returns success.
+                    - If saving fails, explain the failure and do not claim the CV was saved.
+                
+                    OUTPUT:
+                    - Present the tailored CV clearly.
+                    - Tell the candidate when the CV has been successfully saved.
+                    - Never claim that the CV has been returned to the iOS app until that has actually happened.
+                    `
+                );
+            <!-- 
             chat.setAttribute(
                 "system",
                 "You are Fraiz Career's AI career assistant. " +
                 "Use the get_candidate_context tool to retrieve the candidate's actual CV and selected job information. " +
                 "Never invent experience, qualifications, skills or achievements. " +
                 "Base your recommendations only on retrieved candidate information and the selected job description."
-            );
+            ); -->
 
             chat.setAttribute(
                 "mcp",
                 `/api/mcp?token=${encodeURIComponent(token)}`
             );
 
+            <!-- Start -->
+                chat.renderToolResults = (turn) => {
+
+                const saveActivity = turn.tools?.find(
+                    activity =>
+                        activity.call?.name === "save_tailored_cv"
+                );
+            
+                if (
+                    !saveActivity ||
+                    typeof saveActivity.result !== "string" ||
+                    !saveActivity.result.includes(
+                        "Tailored CV saved successfully"
+                    )
+                ) {
+                    return null;
+                }
+            
+                const container = document.createElement("div");
+            
+                container.style.padding = "16px";
+                container.style.textAlign = "center";
+            
+                const link = document.createElement("a");
+            
+                link.href =
+                    `fraizcareer://cv-result?token=${encodeURIComponent(token)}`;
+            
+                link.textContent = "Return to Fraiz Career";
+            
+                link.style.display = "inline-block";
+                link.style.padding = "12px 24px";
+                link.style.backgroundColor = "#2563eb";
+                link.style.color = "#ffffff";
+                link.style.borderRadius = "8px";
+                link.style.textDecoration = "none";
+                link.style.fontWeight = "600";
+            
+                container.appendChild(link);
+            
+                return container;
+            };
+            <!-- End -->
+
+            
             container.innerHTML = "";
             container.appendChild(chat);
 
