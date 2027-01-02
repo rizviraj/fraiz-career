@@ -99,7 +99,7 @@
         </div>
 
     </main>
-
+    <!--
     <script>
     async function loadCareerContext() {
         const params = new URLSearchParams(window.location.search);
@@ -131,6 +131,68 @@
     }
 
     loadCareerContext();
+</script> -->
+    <script>
+    async function loadCareerContext() {
+
+        const params = new URLSearchParams(window.location.search);
+        const token = params.get("token");
+
+        if (!token) {
+            console.warn("No candidate context token found.");
+            return;
+        }
+
+        try {
+            // Step 1: Retrieve candidate context
+            const response = await fetch(
+                `/api/context?token=${encodeURIComponent(token)}`
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    `Context request failed: ${response.status}`
+                );
+            }
+
+            const result = await response.json();
+
+            console.log(
+                "Candidate context loaded:",
+                result.context
+            );
+
+            window.fraizCareerContext = result.context;
+
+            // Step 2: Wait for TensorPass component
+            await customElements.whenDefined("aiconnect-chat");
+
+            // Step 3: Configure MCP endpoint
+            const chat = document.getElementById(
+                "fraiz-career-chat"
+            );
+
+            if (!chat) {
+                throw new Error("TensorPass chat component not found.");
+            }
+
+            chat.setAttribute(
+                "mcp",
+                `/api/mcp?token=${encodeURIComponent(token)}`
+            );
+
+            console.log("TensorPass MCP endpoint configured.");
+
+        } catch (error) {
+            console.error(
+                "Unable to load candidate context:",
+                error
+            );
+        }
+    }
+
+    loadCareerContext();
 </script>
+    
 </body>
 </html>
