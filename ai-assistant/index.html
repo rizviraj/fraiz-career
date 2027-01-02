@@ -186,23 +186,15 @@
                     - Never claim that the CV has been returned to the iOS app until that has actually happened.
                     `
                 );
-            <!-- 
-            chat.setAttribute(
-                "system",
-                "You are Fraiz Career's AI career assistant. " +
-                "Use the get_candidate_context tool to retrieve the candidate's actual CV and selected job information. " +
-                "Never invent experience, qualifications, skills or achievements. " +
-                "Base your recommendations only on retrieved candidate information and the selected job description."
-            ); -->
 
             chat.setAttribute(
                 "mcp",
                 `/api/mcp?token=${encodeURIComponent(token)}`
             );
 
-            <!-- Start -->
-                chat.renderToolResults = (turn) => {
-
+            // Start: Handle successful CV save
+            chat.renderToolResults = (turn) => {
+            
                 const saveActivity = turn.tools?.find(
                     activity =>
                         activity.call?.name === "save_tailored_cv"
@@ -218,10 +210,10 @@
                     return null;
                 }
             
-                const container = document.createElement("div");
+                const resultContainer = document.createElement("div");
             
-                container.style.padding = "16px";
-                container.style.textAlign = "center";
+                resultContainer.style.padding = "16px";
+                resultContainer.style.textAlign = "center";
             
                 const link = document.createElement("a");
             
@@ -238,12 +230,11 @@
                 link.style.textDecoration = "none";
                 link.style.fontWeight = "600";
             
-                container.appendChild(link);
+                resultContainer.appendChild(link);
             
-                return container;
+                return resultContainer;
             };
-            <!-- End -->
-
+            // End: Handle successful CV save
             
             container.innerHTML = "";
             container.appendChild(chat);
