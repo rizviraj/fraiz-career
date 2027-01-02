@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { z } from "zod";
 
 const READ_ONLY = {
     readOnlyHint: true,
@@ -85,6 +86,87 @@ function createCareerMcpServer(contextToken) {
             };
         }
     );
+
+    
+  server.registerTool(
+    "save_tailored_cv",
+    {
+      title: "Save Tailored CV",
+      description:
+        "Saves the completed tailored CV for the current candidate and selected job. Call this tool after generating the complete tailored CV. Preserve the candidate's actual experience, education, skills and contact information. Never invent qualifications or achievements.",
+
+      inputSchema: {
+        tailoredCV: z.object({
+          fullName: z.string(),
+          email: z.string(),
+          phone: z.string(),
+          location: z.string(),
+          professionalSummary: z.string(),
+
+          technicalSkills: z.array(z.string()),
+
+          workExperience: z.array(
+            z.object({
+              jobTitle: z.string(),
+              company: z.string(),
+              location: z.string(),
+              startDate: z.string(),
+              endDate: z.string(),
+              responsibilities: z.array(z.string())
+            })
+          ),
+
+          education: z.array(
+            z.object({
+              qualification: z.string(),
+              institution: z.string(),
+              graduationYear: z.string()
+            })
+          ),
+
+          certifications: z.array(z.string()),
+          matchedKeywords: z.array(z.string()),
+          improvementNotes: z.array(z.string())
+        })
+      }
+    },
+
+    async ({ tailoredCV }) => {
+      if (!contextToken) {
+        throw new Error("Candidate context token is missing.");
+      }
+
+      if (!/^[0-9a-f-]{36}$/i.test(contextToken)) {
+        throw new Error("Invalid candidate context token.");
+      }
+
+      const serialized = JSON.stringify(tailoredCV);
+
+      if (Buffer.byteLength(serialized, "utf8") > 100 * 1024) {
+        throw new Error("Tailored CV payload is too large.");
+      }
+
+      const key = `fraiz:tailored-cv:${contextToken}`;
+
+      await redisCommand([
+        "SET",
+        key,
+        serialized,
+        "EX",
+        600
+      ]);
+
+      return {
+        content: [
+          {
+            type: "text",
+            text: "Tailored CV saved successfully. The candidate can now retrieve it in the Fraiz Career iOS app."
+          }
+        ]
+      };
+    }
+  );
+
 
     return server;
 }
