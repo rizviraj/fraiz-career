@@ -105,6 +105,82 @@
         </div>
 
     </main>
+
+
+    <script>
+    async function loadCareerContext() {
+
+        const params = new URLSearchParams(window.location.search);
+        const token = params.get("token");
+
+        const status = document.getElementById("assistant-status");
+        const container = document.getElementById("assistant-container");
+
+        if (!token) {
+            status.textContent = "Please open the assistant from Fraiz Career.";
+            return;
+        }
+
+        try {
+            // Retrieve context
+            const response = await fetch(
+                `/api/context?token=${encodeURIComponent(token)}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to retrieve candidate context.");
+            }
+
+            const result = await response.json();
+
+            window.fraizCareerContext = result.context;
+
+            console.log("Candidate context loaded:", result.context);
+
+            // Wait for TensorPass Web Component
+            await customElements.whenDefined("aiconnect-chat");
+
+            // Create chat component with MCP configured first
+            const chat = document.createElement("aiconnect-chat");
+
+            chat.setAttribute("variant", "page");
+            chat.setAttribute("heading", "Fraiz Career AI");
+            chat.setAttribute(
+                "intro",
+                "Welcome! I have access to your selected job and candidate profile. How can I help?"
+            );
+            chat.setAttribute(
+                "placeholder",
+                "Ask me anything about your career..."
+            );
+
+            chat.setAttribute(
+                "system",
+                "You are Fraiz Career's AI career assistant. " +
+                "Use the get_candidate_context tool to retrieve the candidate's actual CV and selected job information. " +
+                "Never invent experience, qualifications, skills or achievements. " +
+                "Base your recommendations only on retrieved candidate information and the selected job description."
+            );
+
+            chat.setAttribute(
+                "mcp",
+                `/api/mcp?token=${encodeURIComponent(token)}`
+            );
+
+            container.innerHTML = "";
+            container.appendChild(chat);
+
+            console.log("Fraiz Career AI Assistant initialized.");
+
+        } catch (error) {
+            console.error("Assistant initialization failed:", error);
+            status.textContent = "Unable to initialize your career assistant.";
+        }
+    }
+
+    loadCareerContext();
+</script>
+    
     <!--
     <script>
     async function loadCareerContext() {
@@ -138,6 +214,8 @@
 
     loadCareerContext();
 </script> -->
+
+    <!--
     <script>
     async function loadCareerContext() {
 
@@ -199,6 +277,6 @@
 
     loadCareerContext();
 </script>
-    
+    -->
 </body>
 </html>
